@@ -1,0 +1,33 @@
+import express from 'express';
+import {
+  authUser,
+  registerUser,
+  logoutUser,
+  getUsers,
+  getUserById,
+  deleteUser,
+  updateUser,
+  toggleWishlist,
+  getWishlist,
+  getUserProfile,
+  updateUserProfile,
+} from '../controllers/userController.js';
+import { protect, admin } from '../middleware/authMiddleware.js';
+
+const router = express.Router();
+
+router.route('/').post(registerUser).get(protect, admin, getUsers);
+router.post('/login', authUser);
+router.post('/logout', logoutUser);
+
+router.route('/profile').get(protect, getUserProfile).put(protect, updateUserProfile);
+
+router.route('/wishlist').post(protect, toggleWishlist).get(protect, getWishlist);
+
+router
+  .route('/:id')
+  .get(protect, admin, getUserById)
+  .delete(protect, admin, deleteUser)
+  .put(protect, admin, updateUser);
+
+export default router;
